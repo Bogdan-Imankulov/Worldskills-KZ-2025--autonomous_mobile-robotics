@@ -36,10 +36,10 @@ Main ──► Robot (TimedRobot, 80 ms loop) ──► RobotContainer
 | `NavXSubsystem` | NavX/VMX IMU — yaw angle. |
 | `LidarSubsystem` | Studica 2D Lidar — distance by angle. |
 | `SensorsSubsystem` | 2× ultrasonic + 2× sharp IR with median/EMA filtering. |
-| `ColorCameraSubsystem` | Primary vision: receives YOLO detections + video over UDP from the Raspberry Pi service. |
-| `OpenCvSubsystem` + `utils/ColorObjectDetector` | Legacy on‑RoboRIO HSV color‑blob detection (toggled from the dashboard). |
+| `ColorCameraSubsystem` | Primary vision: receives YOLO detections + video over UDP from the onboard service. |
+| `OpenCvSubsystem` + `utils/ColorObjectDetector` | Legacy on‑board HSV color‑blob detection (toggled from the dashboard). |
 | `ServoSubsystem` | Claw / lift / turn / extend / arm servos. |
-| `DigitalInputOutputSubsystem` | Start button + status LED. |
+| `DigitalInputOutputSubsystem` | Start button |
 | `ControlsSubsystem` | Dashboard control panel (toggles, servo jog, encoder reset, camera control). |
 
 ### Commands (`frc.robot.commands`)
@@ -70,7 +70,7 @@ Main ──► Robot (TimedRobot, 80 ms loop) ──► RobotContainer
 
 Two independent vision paths:
 
-1. **YOLO (primary)** — a Python service runs on a companion Raspberry Pi
+1. **YOLO (primary)** — a Python service runs onboard
    (`src/main/deploy/cfo_ncnn_nettables.py`, started by `yolo_vision.service`). It
    runs an NCNN‑quantized YOLO model and sends:
    - detection results over **UDP port 5801**,
@@ -90,13 +90,13 @@ to `/home/lvuser/deploy` on the target.
 
 ## Hardware
 
-- **Controller:** VMX‑pi (RoboRIO‑compatible runtime), team #8.
+- **Controller:** VMX‑pi, team #8.
 - **Motors / encoders:** Studica TitanQuad (motors 0/1/2 = left/right/back omni
   wheels, motor 3 = lift).
 - **IMU:** NavX (SPI / MXP).
 - **Range sensors:** Studica Lidar (USB), 2× ultrasonic, 2× Sharp IR.
 - **Manipulator:** servos for claw, lift, turn, extend and the ball‑drop arm.
-- **Vision:** USB camera + Raspberry Pi running the YOLO service.
+- **Vision:** USB camera + running YOLO service.
 
 Pin assignments and tuning constants live in [`Constants.java`](src/main/java/frc/robot/Constants.java).
 
