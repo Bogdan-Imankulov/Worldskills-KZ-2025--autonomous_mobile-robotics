@@ -37,7 +37,7 @@ Main ──► Robot (TimedRobot, цикл 80 мс) ──► RobotContainer
 | `NavXSubsystem` | ИДУ NavX/VMX — угол рыскания (yaw). |
 | `LidarSubsystem` | 2D‑лидар Studica — дистанция по углу. |
 | `SensorsSubsystem` | 2× ультразвук + 2× ИК Sharp с медианной/EMA‑фильтрацией. |
-| `ColorCameraSubsystem` | Основное зрение: приём детекций YOLO и видео по UDP с Raspberry Pi. |
+| `ColorCameraSubsystem` | Основное зрение: приём детекций YOLO и видео по UDP. |
 | `OpenCvSubsystem` + `utils/ColorObjectDetector` | Легаси‑детекция цветных пятен по HSV прямо на контроллере (включается с дашборда). |
 | `ServoSubsystem` | Сервоприводы захвата / подъёма / поворота / выдвижения / руки. |
 | `DigitalInputOutputSubsystem` | Кнопка старта + светодиод статуса. |
@@ -73,7 +73,7 @@ Main ──► Robot (TimedRobot, цикл 80 мс) ──► RobotContainer
 
 Два независимых пути зрения:
 
-1. **YOLO (основной)** — Python‑сервис на сопутствующем Raspberry Pi
+1. **YOLO (основной)** — Python‑сервис на VMX-pi
    (`src/main/deploy/cfo_ncnn_nettables.py`, запускается через `yolo_vision.service`).
    Запускает квантованную NCNN‑модель YOLO и отправляет:
    - детекции по **UDP‑порту 5801**,
@@ -93,13 +93,13 @@ Main ──► Robot (TimedRobot, цикл 80 мс) ──► RobotContainer
 
 ## Железо
 
-- **Контроллер:** VMX‑pi (среда, совместимая с RoboRIO), команда №8.
+- **Контроллер:** VMX‑pi, команда №8.
 - **Моторы/энкодеры:** Studica TitanQuad (моторы 0/1/2 = левое/правое/заднее omni
   колесо, мотор 3 = подъёмник).
 - **ИДУ:** NavX (SPI / MXP).
 - **Дальномеры:** лидар Studica (USB), 2× ультразвук, 2× ИК Sharp.
 - **Манипулятор:** сервоприводы захвата, подъёма, поворота, выдвижения и руки сброса.
-- **Зрение:** USB‑камера + Raspberry Pi с сервисом YOLO.
+- **Зрение:** USB‑камера + с сервисом YOLO.
 
 Распиновка и константы настройки — в [`Constants.java`](src/main/java/frc/robot/Constants.java).
 
