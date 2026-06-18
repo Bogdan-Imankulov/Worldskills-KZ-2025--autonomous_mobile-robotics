@@ -1,0 +1,28 @@
+[Unit]
+Description=YOLO Vision Service for FRC Robot
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/lvuser/deploy
+ExecStart=/usr/bin/python3 /home/lvuser/deploy/cfo_ncnn_nettables.py
+Restart=always
+RestartSec=5
+
+# Приоритет процесса (nice value: -20 = highest, 19 = lowest)
+Nice=-5
+
+# Ограничения памяти (опционально)
+# MemoryLimit=512M
+
+# Переменные окружения
+Environment="PYTHONUNBUFFERED=1"
+
+# Логирование
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=yolo-vision
+
+[Install]
+WantedBy=multi-user.target

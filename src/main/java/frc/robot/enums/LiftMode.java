@@ -1,0 +1,6 @@
+package frc.robot.enums;
+
+public enum LiftMode {
+    UP_TO_SWITCH, DOWN_TO_SWITCH, FORWARD_TO_SWITCH, BACKWARD_TO_SWITCH, TURN,
+    UP_BY_SEC, DOWN_BY_SEC, FORWARD_BY_SEC, BACKWARD_BY_SEC
+}

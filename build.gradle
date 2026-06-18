@@ -1,0 +1,91 @@
+plugins {
+    id "java"
+    id "com.kauailabs.first.GradleRIO" version "2020.3.2.30"
+}
+
+sourceCompatibility = JavaVersion.VERSION_11
+targetCompatibility = JavaVersion.VERSION_11
+
+def ROBOT_MAIN_CLASS = "frc.robot.Main"
+
+// Define my targets (RoboRIO) and artifacts (deployable files)
+// This is added by GradleRIO's backing project EmbeddedTools.
+deploy {
+    targets {
+        vmxpi("roborio") {
+            // Team number is loaded either from the .wpilib/wpilib_preferences.json
+            // or from command line. If not found an exception will be thrown.
+            // You can use getTeamOrDefault(team) instead of getTeamNumber if you
+            // want to store a team number in this file.
+            team = frc.getTeamNumber()
+
+        }
+    }
+    artifacts {
+        frcJavaArtifact('frcJava') {
+            targets << "roborio"
+            // Debug can be overridden by command line, for use with VSCode
+            debug = frc.getDebugOrDefault(false)
+            jvmArgs = [
+                    '-XX:+PrintFlagsFinal',  // Выведет все флаги
+                    '-XX:MetaspaceSize=1024m',
+                    '-XX:MaxMetaspaceSize=2048m',
+                    '-Xms1024m',  // Уменьшил heap, т.к. на RoboRIO мало памяти
+                    '-Xmx2048m',
+                    '-XX:+UseG1GC'
+            ]
+        }
+        // Built in artifact to deploy arbitrary files to the vmxpi.
+        fileTreeArtifact('frcStaticFileDeploy') {
+            // The directory below is the local directory to deploy
+            files = fileTree(dir: 'src/main/deploy')
+            // Deploy to RoboRIO target, into /home/lvuser/deploy
+            targets << "roborio"
+            directory = '/home/lvuser/deploy'
+        }
+    }
+}
+
+// Set this to true to enable desktop support.
+def includeDesktopSupport = false
+
+// Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
+// Also defines JUnit 4.
+dependencies {
+    implementation wpi.deps.wpilib()
+    nativeZip wpi.deps.wpilibJni(wpi.platforms.raspbian)
+    nativeDesktopZip wpi.deps.wpilibJni(wpi.platforms.desktop)
+
+
+    implementation wpi.deps.vendor.java()
+    nativeZip wpi.deps.vendor.jni(wpi.platforms.raspbian)
+    nativeDesktopZip wpi.deps.vendor.jni(wpi.platforms.desktop)
+
+    implementation files('lib/navx-java-3.1.413.jar')
+    implementation 'com.orbbec.frc:OrbbecSdkFrc-java:1.10.9'
+    implementation 'com.google.code.gson:gson:2.8.9'
+    
+    // implementation wpi.deps.cameraserver()
+    // implementation wpi.deps.cscore()
+
+    testImplementation 'junit:junit:4.12'
+
+    // Enable simulation gui support. Must check the box in vscode to enable support
+    // upon debugging
+    simulation wpi.deps.sim.gui(wpi.platforms.desktop, false)
+}
+
+repositories {
+    maven {
+        url 'https://dev.studica.com/maven/release/'
+    }
+    // You can also keep other repositories like Maven Central if needed
+    mavenCentral()
+}
+// Setting up my Jar File. In this case, adding all libraries into the main jar ('fat jar')
+// in order to make them all available at runtime. Also adding the manifest so WPILib
+// knows where to look for our Robot Class.
+jar {
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    manifest edu.wpi.first.gradlerio.GradleRIOPlugin.javaManifest(ROBOT_MAIN_CLASS)
+}
